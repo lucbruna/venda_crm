@@ -1,0 +1,18 @@
+# Environment
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-data/
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

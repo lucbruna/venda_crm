@@ -1,0 +1,73 @@
+services:
+  evolution_go:
+    image: evoapicloud/evolution-go:latest
+    environment:
+      SERVER_PORT: 4000
+      CLIENT_NAME: "evolution"
+      GLOBAL_API_KEY: "5BE3E2B94B74479A9BD654AD06142D8D"
+      POSTGRES_AUTH_DB: "postgresql://postgres:e2zaFkFxxIfX04QxP55LEvX2ZNW6XKFb@postgres:5432/evogo_auth?sslmode=disable"
+      POSTGRES_USERS_DB: "postgresql://postgres:e2zaFkFxxIfX04QxP55LEvX2ZNW6XKFb@postgres:5432/evogo_users?sslmode=disable"
+      DATABASE_SAVE_MESSAGES: "false"      
+      REDIS_URL: "redis://:e2zaFkFxxIfX04QxP55LEvX2ZNW6XKFb@redis:6379/2"
+      WADEBUG: "INFO"
+      LOGTYPE: "console"
+      LOG_DIRECTORY: "/app/logs"
+      LOG_MAX_SIZE: "100"
+      LOG_MAX_BACKUPS: "5"
+      LOG_MAX_AGE: "30"
+      LOG_COMPRESS: "true"
+      CONNECT_ON_STARTUP: "true"
+      WEBHOOKFILES: "true"
+      OS_NAME: "Linux"
+      API_AUDIO_CONVERTER: ""
+      API_AUDIO_CONVERTER_KEY: ""
+      PROXY_HOST: ""
+      PROXY_PORT: ""
+      PROXY_USERNAME: ""
+      PROXY_PASSWORD: ""
+      AMQP_URL: ""
+      AMQP_GLOBAL_ENABLED: "false"
+      AMQP_GLOBAL_EVENTS: ""
+      NATS_URL: ""
+      NATS_GLOBAL_ENABLED: "false"
+      EVENT_IGNORE_GROUP: "false"
+      EVENT_IGNORE_STATUS: "true"
+      MINIO_ENABLED: "false"
+      MINIO_ENDPOINT: ""
+      MINIO_ACCESS_KEY: ""
+      MINIO_SECRET_KEY: ""
+      MINIO_BUCKET: ""
+      MINIO_USE_SSL: "false"
+    networks:
+      - minha_rede
+    volumes:
+      - evolution_go_data:/app/dbdata
+      - evolution_go_logs:/app/logs
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+        - node.role == manager
+      labels:
+      - traefik.enable=true
+      - traefik.http.routers.evolution_go.rule=Host(`evogo.rwebtec.com.br`)
+      - traefik.http.routers.evolution_go.entrypoints=websecure
+      - traefik.http.routers.evolution_go.priority=1
+      - traefik.http.routers.evolution_go.tls.certresolver=letsencryptresolver
+      - traefik.http.routers.evolution_go.service=evolution_go
+      - traefik.http.services.evolution_go.loadbalancer.server.port=4000
+      - traefik.http.services.evolution_go.loadbalancer.passHostHeader=1
+
+networks:
+  minha_rede:
+    external: true
+    name: minha_rede
+
+volumes:
+  evolution_go_data:
+    external: true
+    name: evolution_go_data
+  evolution_go_logs:
+    external: true
+    name: evolution_go_logs
